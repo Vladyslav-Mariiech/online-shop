@@ -15,18 +15,34 @@ class Product extends Model
         'price',
         'image_url',
         'category_id',
-        'stock'
-    ];
+        'stock',
+        'is_active',
 
-    // Товар принадлежит категории
+    ];
+    protected $casts = [
+        'price' => 'decimal:2',
+        'is_active' => 'boolean'
+    ];
+    // Товар может встречаться во многих заказах
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+    // Связь с категорией
     public function category()
     {
         return $this->belongsTo(Category::class);
     }
 
-    // Товар может встречаться во многих заказах
-    public function orderItems()
+    // Скоуп для активных товаров
+    public function scopeActive($query)
     {
-        return $this->hasMany(OrderItem::class);
+        return $query->where('is_active', true);
+    }
+
+    // Форматированная цена
+    public function getFormattedPriceAttribute()
+    {
+        return number_format($this->price, 2, '.', ' ') . ' грн';
     }
 }

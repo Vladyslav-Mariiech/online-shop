@@ -25,7 +25,8 @@ class OrderController extends Controller
      */
     public function create()
     {
-        return view('orders.create');
+        $cart = session()->get('cart', []);
+        return view('checkout.create', compact('cart'));
     }
 
     /**
@@ -33,6 +34,12 @@ class OrderController extends Controller
      */
     public function store(StoreOrderRequest $request)
     {
+        $cart = session()->get('cart', []);
+
+        if (empty($cart)) {
+            return redirect()->route('cart.index')->with('error', 'Корзина пуста');
+        }
+
         $validated = $request->validated();
 
         $totalPrice = 0;
@@ -44,10 +51,9 @@ class OrderController extends Controller
         $order = Order::create([
             'customer_name'    => $validated['customer_name'],
             'customer_phone'   => $validated['customer_phone'] ?? null,
-            'customer_email'   => $validated['customer_email'] ?? null,
             'customer_address' => $validated['customer_address'] ?? null,
             'total_price'      => $totalPrice,
-            'status'           => 'новый',
+            'status'           => 'waiting',
         ]);
 
         foreach ($validated['items'] as $item) {
@@ -59,8 +65,9 @@ class OrderController extends Controller
                 'price_at_order' => $product->price,
             ]);
         }
+        session()->forget('cart');
 
-        return response()->json(['message' => 'Заказ создан', 'order_id' => $order->id], 201);
+        return redirect()->route('checkout.thankyou');;
     }
 
     /**

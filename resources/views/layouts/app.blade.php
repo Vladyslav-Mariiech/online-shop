@@ -23,9 +23,20 @@
                 <div class="navigation-list">
                     <!-- Left Side Of Navbar -->
                     <ul class="navigation-leftSide">
-                        <li><a href="{{ url('/categories') }}">Categories</a></li>
-                        <li><a href="{{ url('/about') }}">About</a></li>
-                        <li><a href="{{ url('/contacts') }}">Contacts</a></li>
+                        <li><a href="{{ route('categories.index') }}">Categories</a></li>
+                        <li><a href="{{ route('about') }}">About</a></li>
+                        <li><a href="{{ route('contact') }}">Contact</a></li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('cart.index') }}">
+                                Cart
+                                @php
+                                    $cartCount = session('cart_count', 0);
+                                @endphp
+                                @if($cartCount > 0)
+                                    <span class="badge bg-danger">{{ $cartCount }}</span>
+                                @endif
+                            </a>
+                        </li>
                     </ul>
                     <!-- Right Side Of Navbar -->
                     <ul class="navigation-rightSide">

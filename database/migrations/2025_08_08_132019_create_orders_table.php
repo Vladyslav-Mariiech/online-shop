@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('customer_phone')->nullable();
             $table->text('customer_address')->nullable();
             $table->decimal('total_price', 10, 2);
-            $table->enum('status', ['waiting', 'in processing', 'done', 'canceled'])->default('waiting');
+            $table->enum('status', ['waiting', 'processing', 'done', 'canceled'])->default('waiting');
             $table->timestamps();
         });
     }

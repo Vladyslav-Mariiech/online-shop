@@ -2,34 +2,29 @@
 
 @section('content')
     <div class="container">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h1>Категории товаров</h1>
+            </div>
+        </div>
         <div class="row">
-            <div class="col-md-10 col-md-offset-1">
-                @if(session('success'))
-                    <div class="alert alert-success">
-                        {{ session('success') }}
-                    </div>
-                @endif
-                @if(session('error'))
-                    <div class="alert alert-danger">
-                        {{ session('error') }}
-                    </div>
-                @endif
-                <div class="panel panel-default">
-                    <div class="body-content-homeP">
-                        <div class="content-block">
-                            <div class="content-block">
-                                <h2>Категории</h2>
-                                <ul>
-                                    @foreach($categories as $category)
-                                        <li>{{ $category->name }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
+            @foreach($categories as $category)
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                <a href="{{ route('categories.show', $category) }}" class="text-decoration-none">
+                                    {{ $category->name }}
+                                </a>
+                            </h5>
+
+                            @if($category->description)
+                                <p class="card-text">{{ $category->description }}</p>
+                            @endif
                         </div>
                     </div>
                 </div>
-            </div>
+            @endforeach
         </div>
     </div>
-    <script src="/js/script.js"></script>
 @endsection

@@ -78,7 +78,6 @@ body {
 
 /* Скрыто по умолчанию */
 .dropdown-menu {
-    display: none;
     position: absolute;
     top: 100%; /* ниже пункта меню */
     left: 0;
@@ -150,3 +149,4 @@ body {
     line-height: 1.6;
     color: #555;
 }
+/* */

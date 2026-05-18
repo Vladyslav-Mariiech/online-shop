@@ -7,67 +7,66 @@ use App\Models\Category;
 
 class CategoryController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    // Показать список категорий
     public function index()
     {
-        $categories = Category::all(); // Получаем все категории
-
+        $categories = Category::with('products')->get();
         return view('index.categories', compact('categories'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // Показать форму создания
     public function create()
     {
-        //
+        return view('categories.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // Сохранить новую категорию
     public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
         ]);
 
-        $category = Category::create($validated);
+        Category::create($validated);
 
-        return response()->json(['message' => 'Категория создана', 'category' => $category], 201);
+        return redirect()->route('categories.index')->with('success', 'Категория создана');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    // Показать форму редактирования категории
+    public function edit(Category $category)
     {
-        //
+        return view('categories.edit', compact('category'));
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    // Обновить категорию
+    public function update(Request $request, Category $category)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+
+        $category->update($validated);
+
+        return redirect()->route('categories.index')->with('success', 'Категория обновлена');
+    }
+    public function show(Category $category)
+    {
+        // Получаем товары категории с пагинацией
+        $products = $category->activeProducts()
+            ->latest()
+            ->paginate(12);
+
+        // Получаем все категории для навигации
+        $categories = Category::all();
+
+        return view('index.category-show', compact('category', 'products', 'categories'));
+    }
+
+    // Удалить категорию
+    public function destroy(Category $category)
+    {
+        $category->delete();
+
+        return redirect()->route('categories.index')->with('success', 'Категория удалена');
     }
 }

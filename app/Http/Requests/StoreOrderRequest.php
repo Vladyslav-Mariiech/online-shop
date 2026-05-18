@@ -11,7 +11,7 @@ class StoreOrderRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -24,7 +24,6 @@ class StoreOrderRequest extends FormRequest
         return [
             'customer_name'   => 'required|string|max:100',
             'customer_phone'  => 'nullable|string|max:20',
-            'customer_email'  => 'nullable|email|max:100',
             'customer_address'=> 'nullable|string',
             'items'           => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',

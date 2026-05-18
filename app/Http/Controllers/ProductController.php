@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use App\Models\Product;
+use App\Models\Category;
 
 class ProductController extends Controller
 {
@@ -13,7 +14,9 @@ class ProductController extends Controller
      */
     public function index()
     {
-        //
+        $products = Product::all();
+
+        return view('admin.products.index', compact('products'));
     }
 
     /**
@@ -21,7 +24,8 @@ class ProductController extends Controller
      */
     public function create()
     {
-        //
+        $categories = Category::all();
+        return view('admin.products.create', compact('categories'));
     }
 
     /**
@@ -29,61 +33,105 @@ class ProductController extends Controller
      */
     public function store(Request $request)
     {
-        Log::info('Store method called');
-
         try {
             $validated = $request->validate([
                 'category_id' => 'required|exists:categories,id',
                 'name'        => 'required|string|max:255',
                 'description' => 'nullable|string',
                 'price'       => 'required|numeric|min:0',
-                'image_url'   => 'nullable|string',
-                'stock'       => 'nullable|integer|min:0',
+                'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             ]);
 
-            Log::info('Validated data:', $validated);
+            // Если есть файл картинки
+            if ($request->hasFile('image')) {
+                // Создаём уникальное имя файла
+                $imageName = uniqid() . '.' . $request->image->extension();
+
+                // Сохраняем в public/storage
+                $request->image->move(public_path('storage/product'), $imageName);
+
+                // Путь, который будет в БД
+                $validated['image_url'] = $imageName;
+            }
 
             $product = Product::create($validated);
 
             Log::info('Created product:', $product->toArray());
 
-            return response()->json(['message' => 'Товар создан', 'product' => $product], 201);
+            return redirect()->route('products.index')->with('success', 'Товар создан!');
 
         } catch (\Exception $e) {
             Log::error('Error in store method: ' . $e->getMessage());
-            return response()->json(['error' => 'Ошибка при создании продукта'], 500);
+            return back()->with('error', 'Ошибка при создании продукта');
         }
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Product $product)
     {
-        //
-    }
+        // Похожие товары из той же категории
+        $relatedProducts = Product::where('category_id', $product->category_id)
+            ->where('id', '!=', $product->id)
+            ->limit(4)
+            ->get();
 
+        return view('index.product-show', compact('product', 'relatedProducts'));
+    }
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit(Product $product)
     {
-        //
+        $categories = Category::all();
+        return view('admin.products.edit', compact('product', 'categories'));
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Product $product)
     {
-        //
+        $validated = $request->validate([
+            'category_id' => 'required|exists:categories,id',
+            'name'        => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'price'       => 'required|numeric|min:0',
+            'image'       => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+        ]);
+
+        // Если есть новый файл картинки
+        if ($request->hasFile('image')) {
+            // Удаляем старый файл
+            if ($product->image_url && file_exists(public_path('storage/product/' . $product->image_url))) {
+                unlink(public_path('storage/product/' . $product->image_url));
+            }
+
+            // Сохраняем новый файл
+            $imageName = uniqid() . '.' . $request->image->extension();
+            $request->image->move(public_path('storage/product'), $imageName);
+            $validated['image_url'] = $imageName;
+        }
+
+        $product->update($validated);
+
+        return redirect()->route('products.index')->with('success', 'Товар обновлён!');
     }
+
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Product $product)
     {
-        //
+        // Удаляем файл изображения
+        if ($product->image_url && file_exists(public_path('storage/product/' . $product->image_url))) {
+            unlink(public_path('storage/product/' . $product->image_url));
+        }
+
+        $product->delete();
+
+        return redirect()->route('products.index')->with('success', 'Товар удалён!');
     }
 }
